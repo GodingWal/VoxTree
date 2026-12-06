@@ -40,6 +40,22 @@ const plans = [
     highlighted: true,
   },
   {
+    name: "Pilot",
+    monthlyPrice: "$29.99",
+    annualPrice: "$29.99",
+    annualMonthly: "$29.99",
+    period: "/month",
+    features: [
+      "Founding-family pilot access",
+      "2 family clones",
+      "Full story content library",
+      "Hands-on setup help for grandparents",
+    ],
+    cta: "Join the Pilot",
+    plan: "pilot" as const,
+    highlighted: false,
+  },
+  {
     name: "Premium",
     monthlyPrice: "$22.99",
     annualPrice: "$179",
@@ -64,14 +80,16 @@ export default function PricingPage() {
   const [billing, setBilling] = useState<BillingPeriod>("monthly");
   const [error, setError] = useState<string | null>(null);
 
-  async function handleCheckout(plan: "family" | "premium") {
+  async function handleCheckout(plan: "family" | "premium" | "pilot") {
     setLoading(plan);
     setError(null);
     try {
       const res = await fetch("/api/stripe/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ plan, billing }),
+        // Pilot is monthly-only ($29.99/month); the checkout route
+        // also forces monthly for pilot, this keeps the intent clear.
+        body: JSON.stringify({ plan, billing: plan === "pilot" ? "monthly" : billing }),
       });
       const data = await res.json();
       if (data.error) {
@@ -248,7 +266,7 @@ export default function PricingPage() {
                         <span style={{ fontSize: 40, fontWeight: 700, color: "var(--paper)" }}>{plan.monthlyPrice}</span>
                         <span style={{ fontSize: 14, color: "var(--paper-dim)" }}>{plan.period}</span>
                       </>
-                    ) : billing === "monthly" ? (
+                    ) : billing === "monthly" || plan.plan === "pilot" ? (
                       <>
                         <span style={{ fontSize: 40, fontWeight: 700, color: "var(--paper)" }}>{plan.monthlyPrice}</span>
                         <span style={{ fontSize: 14, color: "var(--paper-dim)" }}>{plan.period}</span>

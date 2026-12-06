@@ -3,7 +3,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 // Mock the Drizzle db BEFORE importing the module under test (Phase 4:
 // lib/limits reads the users row through lib/db).
 type FakeUserRow = {
-  plan: "free" | "family" | "premium";
+  plan: "free" | "family" | "premium" | "pilot";
   voice_slots_used: number;
   videos_used: number;
   stories_used: number;
@@ -117,6 +117,28 @@ describe("checkLimit — premium content", () => {
   });
 });
 
+describe("checkLimit — pilot plan", () => {
+  it("pilot user under voice slot cap is allowed", async () => {
+    fakeUser = { plan: "pilot", voice_slots_used: 1, videos_used: 0, stories_used: 0 };
+    expect((await checkLimit("u1", "add_voice")).allowed).toBe(true);
+  });
+
+  it("pilot user at voice slot cap is blocked and pointed to Premium", async () => {
+    fakeUser = { plan: "pilot", voice_slots_used: 2, videos_used: 0, stories_used: 0 };
+    const result = await checkLimit("u1", "add_voice");
+    expect(result.allowed).toBe(false);
+    expect(result.reason).toMatch(/Pilot plan/);
+    expect(result.upgradePrompt).toMatch(/Premium/);
+  });
+
+  it("pilot user has unlimited videos and stories and full content access", async () => {
+    fakeUser = { plan: "pilot", voice_slots_used: 0, videos_used: 9999, stories_used: 9999 };
+    expect((await checkLimit("u1", "add_video")).allowed).toBe(true);
+    expect((await checkLimit("u1", "add_story")).allowed).toBe(true);
+    expect((await checkLimit("u1", "premium_content")).allowed).toBe(true);
+  });
+});
+
 describe("checkLimit — missing user", () => {
   it("returns disallowed when DB returns an error", async () => {
     fakeError = { message: "row not found" };
@@ -136,6 +158,7 @@ describe("planLabel", () => {
     expect(planLabel("free")).toBe("Free");
     expect(planLabel("family")).toBe("Family");
     expect(planLabel("premium")).toBe("Premium");
+    expect(planLabel("pilot")).toBe("Pilot");
   });
 });
 

@@ -103,8 +103,8 @@ export function WaitlistForm({ idPrefix = "waitlist" }: { idPrefix?: string }) {
           Thank you for joining the VoxTree founding-family waitlist. VoxTree isn&apos;t
           launched yet — we&apos;re building a small pilot for 20–50 families, starting with
           long-distance grandparents. When pilot spots open, waitlist families hear first,
-          in order, with the full details — including final pilot pricing (planned at $99
-          for the pilot year) — before anything is charged.
+          in order, with the full details — including final pilot pricing ($29.99/month)
+          — before anything is charged.
         </p>
         <p style={{ margin: "12px 0 0", color: "var(--paper-dim)", lineHeight: 1.65 }}>
           What happens next: you&apos;ll get one short email from us explaining what a
@@ -136,8 +136,8 @@ export function WaitlistForm({ idPrefix = "waitlist" }: { idPrefix?: string }) {
         <p style={{ margin: "12px 0 0", color: "var(--paper-dim)", lineHeight: 1.65 }}>
           Good news — this email is already on the VoxTree founding-family waitlist, so
           there&apos;s nothing more to do. When pilot spots open, waitlist families hear
-          first, in order, with the full details — including final pilot pricing (planned
-          at $99 for the pilot year) — before anything is charged. No payment today, and no
+          first, in order, with the full details — including final pilot pricing
+          ($29.99/month) — before anything is charged. No payment today, and no
           sales calls.
         </p>
       </div>

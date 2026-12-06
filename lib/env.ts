@@ -40,10 +40,11 @@ const envSchema = z.object({
   STRIPE_PREMIUM_MONTHLY_PRICE_ID: z.string().min(1),
   STRIPE_PREMIUM_ANNUAL_PRICE_ID: z.string().min(1),
   // Pilot price ($29.99/month), created by
-  // scripts/stripe-bootstrap-pilot.mjs. Optional: the pilot checkout
-  // opens at pilot launch (Week 4), after this bootstrap has run;
-  // the checkout route throws a clear configuration error if a pilot
-  // checkout is attempted while it is unset.
+  // scripts/stripe-bootstrap-pilot.mjs. Optional: pilot checkout is
+  // wired (Nov 2026) but only usable after this bootstrap has run
+  // with a TEST-mode key; the checkout route throws a clear
+  // configuration error if a pilot checkout is attempted while it
+  // is unset. Live keys/prices are a separate launch sign-off.
   STRIPE_PILOT_PRICE_ID: z.string().min(1).optional(),
 
   // Transactional email — Resend (lib/email.ts sendEmail). Optional:

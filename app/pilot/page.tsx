@@ -1,14 +1,18 @@
 import { ShieldCheck } from "lucide-react";
 import { TwilightShell } from "@/components/twilight-layout";
 import { WaitlistForm } from "@/components/waitlist-form";
+import { PilotCheckoutButton } from "@/components/pilot-checkout-button";
 
 /**
  * Public founding-family pilot / waitlist page.
  *
  * Copy is the marketing kit v1, section 2, kept verbatim in wording and
  * honesty: pilot / waitlist framing only — VoxTree is not publicly
- * launched, there is no launch date, no testimonials or social proof,
- * and pilot pricing is presented only as the kit presents it.
+ * launched, there is no launch date, no testimonials or social proof.
+ * Pilot pricing follows the Oct 29, 2026 decision: $29.99/month. The
+ * kit's original pilot-year price line is superseded and must not
+ * reappear in pilot copy (see lib/email.ts waitlist email, which
+ * made the same correction).
  */
 
 const steps = [
@@ -45,7 +49,7 @@ const faqs = [
   },
   {
     q: "What will it cost?",
-    a: "The founding-family pilot is $99 for the pilot year. After the pilot, we plan a Grandparent Gift Annual ($99–$149/year) and a $9.99/month library option, with additional finished videos available as credits rather than a big bundle. Waitlist signup costs nothing, and we'll confirm final pilot details by email before any charge.",
+    a: "The founding-family pilot is $29.99/month. Waitlist signup costs nothing, and we'll confirm final pilot details by email before any charge. If post-pilot pricing is introduced later, we'll share it before the pilot ends — no one is moved to a different price without confirming first.",
   },
   {
     q: "Is my voice data sold?",
@@ -225,19 +229,20 @@ export default function PilotPage() {
             </li>
           </ul>
           <p style={{ margin: "20px 0 0", ...bodyTextStyle }}>
-            <strong style={{ color: "var(--paper)" }}>Pilot pricing:</strong> $99 for the
-            founding-family pilot year.
+            <strong style={{ color: "var(--paper)" }}>Pilot pricing:</strong> $29.99/month
+            for the founding-family pilot.
           </p>
           <p style={{ margin: "12px 0 0", ...bodyTextStyle }}>
-            <strong style={{ color: "var(--paper)" }}>After the pilot, our planned gift option:</strong>{" "}
-            a Grandparent Gift Annual in the $99–$149/year range — one family member can buy
-            it for a grandparent — plus a smaller $9.99/month library option for families who
-            want to start month-to-month.
+            <strong style={{ color: "var(--paper)" }}>After the pilot:</strong>{" "}
+            we&apos;ll share any post-pilot pricing before the pilot ends — one family
+            member will be able to buy VoxTree as a gift for a grandparent — and no one
+            is moved to a different price without confirming first.
           </p>
           <p style={{ margin: "16px 0 0", fontStyle: "italic", ...bodyTextStyle }}>
             Joining the waitlist is not a purchase. We&apos;ll email you before anything is
             charged, with the final details to confirm.
           </p>
+          <PilotCheckoutButton />
         </section>
 
         {/* FAQ */}

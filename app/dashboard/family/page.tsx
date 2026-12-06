@@ -56,6 +56,9 @@ export default async function FamilyPage() {
   if (userPlan === "premium") {
     planTitle = "Premium Plan · $22.99/mo";
     planSubtitle = "Renews next billing cycle";
+  } else if (userPlan === "pilot") {
+    planTitle = "Pilot Plan · $29.99/mo";
+    planSubtitle = "Founding-family pilot — renews next billing cycle";
   } else if (userPlan === "family") {
     planTitle = "Family Plan · $12.99/mo";
     planSubtitle = "Renews next billing cycle";

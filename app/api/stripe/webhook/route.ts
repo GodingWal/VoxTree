@@ -10,6 +10,16 @@ import { stripe } from "@/lib/stripe";
 
 const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET!;
 
+// Plans the webhook may write into users.plan. Session/subscription
+// metadata is Stripe-side data, so it is validated against this list
+// before it touches the DB — "pilot" included since the Nov 2026
+// pilot checkout (PLAN_LIMITS / COST_CAPS / DB check all cover it).
+const VALID_PLANS = ["free", "family", "premium", "pilot"] as const;
+
+function asValidPlan(value: string | undefined): string | null {
+  return value && (VALID_PLANS as readonly string[]).includes(value) ? value : null;
+}
+
 async function findUserByCustomerId(customerId: string) {
   const [user] = await db
     .select({ id: users.id, email: users.email })
@@ -44,7 +54,7 @@ export async function POST(request: Request) {
       // Stripe-side metadata key written by /api/stripe/checkout; the name
       // is a legacy contract with Stripe and is intentionally unchanged.
       const userId = session.metadata?.supabase_user_id;
-      const plan = session.metadata?.plan;
+      const plan = asValidPlan(session.metadata?.plan);
 
       if (userId && plan) {
         await db
@@ -73,7 +83,7 @@ export async function POST(request: Request) {
     case "customer.subscription.updated": {
       const subscription = event.data.object as Stripe.Subscription;
       const customerId = subscription.customer as string;
-      const metadataPlan = subscription.metadata?.plan;
+      const metadataPlan = asValidPlan(subscription.metadata?.plan);
 
       if (metadataPlan) {
         const user = await findUserByCustomerId(customerId);

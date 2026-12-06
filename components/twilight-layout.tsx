@@ -526,6 +526,7 @@ export function Footer() {
         </div>
         <div style={{ display: "flex", gap: 24, flexWrap: "wrap", justifyContent: "center" }}>
           <Link href="/privacy" style={{ color: "inherit", textDecoration: "none", transition: "color 0.2s" }} className="hover-lamp">Privacy</Link>
+          <Link href="/terms" style={{ color: "inherit", textDecoration: "none", transition: "color 0.2s" }} className="hover-lamp">Terms</Link>
           <Link href="/consent" style={{ color: "inherit", textDecoration: "none", transition: "color 0.2s" }} className="hover-lamp">Consent</Link>
           <Link href="/help" style={{ color: "inherit", textDecoration: "none", transition: "color 0.2s" }} className="hover-lamp">Help</Link>
           <span>© 2026</span>

@@ -29,6 +29,15 @@ export const COST_CAPS: Record<Plan, {
     replicateTrainings: 5,
     replicateInferences: 200,
   },
+  // Pilot ($29.99/month): capped at Family level on purpose — the
+  // pilot runs on a fixed launch budget, so its cost ceiling is a
+  // budget control, not a value judgment. A missing pilot entry here
+  // would crash every cost-capped clip for pilot users.
+  pilot: {
+    ttsChars: 500_000,
+    replicateTrainings: 5,
+    replicateInferences: 200,
+  },
   premium: {
     ttsChars: 2_000_000,
     replicateTrainings: 20,

@@ -58,8 +58,8 @@ export default async function AdminUsersPage() {
                   <td style={{ padding: "16px 24px" }}>
                     <span style={{
                       padding: "4px 10px", borderRadius: 99, fontSize: 11, fontWeight: 600,
-                      background: u.plan === 'premium' ? 'rgba(244,184,96,0.1)' : u.plan === 'family' ? 'rgba(232,133,108,0.1)' : 'rgba(127,196,164,0.1)',
-                      color: u.plan === 'premium' ? 'var(--lamp-soft)' : u.plan === 'family' ? 'var(--coral)' : 'var(--moss)'
+                      background: u.plan === 'premium' ? 'rgba(244,184,96,0.1)' : u.plan === 'family' ? 'rgba(232,133,108,0.1)' : u.plan === 'pilot' ? 'rgba(165,180,252,0.12)' : 'rgba(127,196,164,0.1)',
+                      color: u.plan === 'premium' ? 'var(--lamp-soft)' : u.plan === 'family' ? 'var(--coral)' : u.plan === 'pilot' ? '#a5b4fc' : 'var(--moss)'
                     }}>
                       {u.plan}
                     </span>

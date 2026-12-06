@@ -858,3 +858,11 @@ CREATE TABLE IF NOT EXISTS public.waitlist_signups (
   clone_role text NOT NULL,
   created_at timestamptz NOT NULL DEFAULT now()
 );
+
+-- ===== Pilot plan (Nov 2026 — pilot checkout) =====
+-- The Stripe pilot checkout (app/api/stripe/checkout, plan="pilot",
+-- $29.99/month decided Oct 29, 2026) writes users.plan = 'pilot' via
+-- the webhook, so the 002 plan check must allow it. App-side, 'pilot'
+-- has entries in PLAN_LIMITS, PLAN_LABELS and COST_CAPS.
+ALTER TABLE public.users DROP CONSTRAINT IF EXISTS users_plan_check;
+ALTER TABLE public.users ADD CONSTRAINT users_plan_check check (plan in ('free', 'family', 'premium', 'pilot'));

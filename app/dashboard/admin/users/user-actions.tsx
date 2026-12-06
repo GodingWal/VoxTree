@@ -243,6 +243,7 @@ export function UserActions({ user }: UserActionsProps) {
                   <option value="free">Free Plan</option>
                   <option value="family">Family Plan</option>
                   <option value="premium">Premium Plan</option>
+                  <option value="pilot">Pilot Plan</option>
                 </select>
               </div>
 

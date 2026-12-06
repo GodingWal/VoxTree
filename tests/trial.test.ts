@@ -182,6 +182,20 @@ describe("POST /api/stripe/checkout — trial conversion", () => {
     expect(args.cancel_url).toContain("trial=true");
   });
 
+  it("creates a pilot checkout session at the monthly pilot price", async () => {
+    process.env.STRIPE_PILOT_PRICE_ID = "price_pilot_test";
+    // Annual is requested on purpose: pilot is monthly-only, so the
+    // route must resolve the monthly pilot price, not a pilot_annual.
+    const res = await checkoutPOST(reqJson({ plan: "pilot", billing: "annual" }));
+    expect(res.status).toBe(200);
+    const args = mockSessionsCreate.mock.calls[0][0] as any;
+    expect(args.line_items).toEqual([{ price: "price_pilot_test", quantity: 1 }]);
+    expect(args.metadata.plan).toBe("pilot");
+    expect(args.subscription_data.metadata.plan).toBe("pilot");
+    expect(args.cancel_url).toContain("/pilot");
+    expect((await res.json()).url).toBe("https://checkout.stripe.com/session_test");
+  });
+
   it("creates stripe customer if missing and handles trial", async () => {
     mockSelectProfile.mockResolvedValue({ data: { stripe_customer_id: null } });
     mockCustomersCreate.mockResolvedValue({ id: "cus_created" });
