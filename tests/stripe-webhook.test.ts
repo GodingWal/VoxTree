@@ -67,6 +67,18 @@ describe("stripe webhook", () => {
     expect(update).toHaveBeenCalledWith({ plan: "family" }, "id", "u1");
   });
 
+  it("upgrades the plan to pilot on checkout.session.completed", async () => {
+    constructEvent.mockReturnValue({ type: "checkout.session.completed", data: { object: { metadata: { supabase_user_id: "u1", plan: "pilot" } } } });
+    expect((await POST(req())).status).toBe(200);
+    expect(update).toHaveBeenCalledWith({ plan: "pilot" }, "id", "u1");
+  });
+
+  it("ignores an unrecognized plan in checkout metadata", async () => {
+    constructEvent.mockReturnValue({ type: "checkout.session.completed", data: { object: { metadata: { supabase_user_id: "u1", plan: "gold" } } } });
+    expect((await POST(req())).status).toBe(200);
+    expect(update).not.toHaveBeenCalled();
+  });
+
   it("downgrades to free on customer.subscription.deleted", async () => {
     constructEvent.mockReturnValue({ type: "customer.subscription.deleted", data: { object: { customer: "cus_1" } } });
     await POST(req());

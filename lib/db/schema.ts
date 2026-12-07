@@ -7,7 +7,9 @@
  * app-level checks in Phase 4). Column names and types mirror the
  * SQL file exactly, with all ALTERs folded into the final state:
  *
- * - `users.plan` uses the 002 check ('free' | 'family' | 'premium')
+ * - `users.plan` uses the 002 check ('free' | 'family' | 'premium'),
+ *   extended at the tail of 01_schema.sql with 'pilot' (Nov 2026,
+ *   pilot checkout — $29.99/month)
  * - `family_voices.sample_audio_key` is the 017 rename of
  *   `sample_audio_url`
  * - `generated_clips.content_id` is nullable (009 dropped NOT NULL)
@@ -105,7 +107,7 @@ export const users = pgTable(
     passwordHash: text("password_hash"),
   },
   (table) => [
-    check("users_plan_check", sql`"plan" in ('free', 'family', 'premium')`),
+    check("users_plan_check", sql`"plan" in ('free', 'family', 'premium', 'pilot')`),
     index("users_email_idx").on(table.email),
   ],
 );

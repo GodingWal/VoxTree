@@ -35,6 +35,17 @@ export const PLAN_LIMITS = {
     stories: null,
     content_access: "all" as const,
   },
+  // Pilot ($29.99/month, decided Oct 29, 2026): founding families get
+  // Family-level entitlements — 2 voice slots and the full library —
+  // for the pilot period. Every plan switch must have a pilot entry;
+  // a missing one crashes checkLimit for pilot users (the reason pilot
+  // checkout was held until this landed together with it).
+  pilot: {
+    voice_slots: 2,
+    videos: null,
+    stories: null,
+    content_access: "all" as const,
+  },
   premium: {
     voice_slots: null,
     videos: null,
@@ -47,6 +58,7 @@ export const PLAN_LABELS: Record<Plan, string> = {
   free: "Free",
   family: "Family",
   premium: "Premium",
+  pilot: "Pilot",
 };
 
 export function planLabel(plan: Plan | null | undefined): string {
@@ -108,11 +120,11 @@ export async function checkLimit(
       if (limits.voice_slots !== null && user.voiceSlotsUsed >= limits.voice_slots) {
         return {
           allowed: false,
-          reason: `You've used all ${limits.voice_slots} voice profile${limits.voice_slots === 1 ? "" : "s"} on your ${plan === "free" ? "Free" : "Family"} plan.`,
+          reason: `You've used all ${limits.voice_slots} voice profile${limits.voice_slots === 1 ? "" : "s"} on your ${planLabel(plan)} plan.`,
           upgradePrompt:
             plan === "free"
               ? "Upgrade to Family for 2 voice profiles, or Premium for unlimited."
-              : plan === "family"
+              : plan === "family" || plan === "pilot"
                 ? "Upgrade to Premium for unlimited voice profiles."
                 : undefined,
         };

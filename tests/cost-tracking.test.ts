@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
 type UserRow = {
-  plan: "free" | "family" | "premium";
+  plan: "free" | "family" | "premium" | "pilot";
   tts_chars_used: number;
   replicate_trainings_used: number;
   replicate_inferences_used: number;
@@ -134,6 +134,30 @@ describe("checkCostCap", () => {
     await checkCostCap("u1", { kind: "replicate_inference" });
     expect(rpcCalls[0].name).toBe("reset_usage_if_stale");
     expect((rpcCalls[0].args as { p_user_id: string }).p_user_id).toBe("u1");
+  });
+});
+
+describe("checkCostCap — pilot plan", () => {
+  it("pilot has a COST_CAPS entry at Family level", () => {
+    expect(COST_CAPS.pilot).toEqual(COST_CAPS.family);
+  });
+
+  it("allows pilot usage under the cap and blocks over it", async () => {
+    fakeUser = {
+      plan: "pilot",
+      tts_chars_used: 0,
+      replicate_trainings_used: 0,
+      replicate_inferences_used: 0,
+    };
+    expect((await checkCostCap("u1", { kind: "tts_chars", chars: 100 })).allowed).toBe(true);
+
+    fakeUser = {
+      plan: "pilot",
+      tts_chars_used: COST_CAPS.pilot.ttsChars - 50,
+      replicate_trainings_used: 0,
+      replicate_inferences_used: 0,
+    };
+    expect((await checkCostCap("u1", { kind: "tts_chars", chars: 100 })).allowed).toBe(false);
   });
 });
 

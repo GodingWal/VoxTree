@@ -1,4 +1,4 @@
-export type Plan = "free" | "family" | "premium";
+export type Plan = "free" | "family" | "premium" | "pilot";
 export type VoiceStatus = "processing" | "ready" | "failed";
 export type ClipStatus = "queued" | "processing" | "ready" | "failed";
 export type ContentType = "video" | "story";
