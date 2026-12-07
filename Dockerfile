@@ -15,12 +15,20 @@ RUN npm ci
 FROM base AS build
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
+# NEXT_PUBLIC_* values are inlined into the client bundle at build
+# time, so they must be supplied as build args for a real deploy
+# (Cloud Build / scripts/deploy-gcp.sh pass them; see cloudbuild.yaml).
+# They are publishable/public values, never secrets. Defaults keep a
+# bare `docker build` working exactly as before.
+ARG NEXT_PUBLIC_APP_URL=http://localhost:3000
+ARG NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=
 # Build-time only placeholders so module import / static generation
 # never reaches for real services. Real values are injected at
 # runtime via the server env file (see the deploy runbook).
 ENV DATABASE_URL=postgres://user:pass@localhost:5432/dummy \
     AUTH_SECRET=dummy-auth-secret-that-is-at-least-32-chars \
-    NEXT_PUBLIC_APP_URL=http://localhost:3000
+    NEXT_PUBLIC_APP_URL=$NEXT_PUBLIC_APP_URL \
+    NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=$NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY
 RUN npm run build
 
 FROM base AS runtime
