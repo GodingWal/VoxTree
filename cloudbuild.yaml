@@ -1,0 +1,43 @@
+# VoxTree — Cloud Build pipeline: build + push ONLY (Nov 12, 2026).
+#
+# Deployment (Cloud Run env, secrets, Cloud SQL attach) lives in
+# scripts/deploy-gcp.sh so the flags exist in exactly one place; this
+# file's only job is producing the image in Artifact Registry.
+# scripts/deploy-gcp.sh invokes this file via `gcloud builds submit`.
+#
+# NEXT_PUBLIC_* are passed as Docker build args because Next inlines
+# them into the client bundle at build time — runtime env cannot fix
+# them afterwards. They are publishable/public values, never secrets.
+#
+# Substitutions (all overridable):
+#   _REGION        Artifact Registry region          (us-central1)
+#   _AR_REPO       Artifact Registry repository name (voxtree)
+#   _SERVICE       image/service name                (voxtree)
+#   _IMAGE_TAG     image tag                         (manual)
+#   _NEXT_PUBLIC_APP_URL               https://vox-tree.com
+#   _NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY  pk_test_... for the pilot —
+#                  set to the live pk_... only at the separate
+#                  live-keys launch sign-off.
+substitutions:
+  _REGION: us-central1
+  _AR_REPO: voxtree
+  _SERVICE: voxtree
+  _IMAGE_TAG: manual
+  _NEXT_PUBLIC_APP_URL: https://vox-tree.com
+  _NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: ""
+
+steps:
+  - name: gcr.io/cloud-builders/docker
+    id: build
+    args:
+      - build
+      - --tag=${_REGION}-docker.pkg.dev/$PROJECT_ID/${_AR_REPO}/${_SERVICE}:${_IMAGE_TAG}
+      - --build-arg=NEXT_PUBLIC_APP_URL=${_NEXT_PUBLIC_APP_URL}
+      - --build-arg=NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=${_NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY}
+      - .
+
+images:
+  - ${_REGION}-docker.pkg.dev/$PROJECT_ID/${_AR_REPO}/${_SERVICE}:${_IMAGE_TAG}
+
+options:
+  logging: GCS_ONLY
